@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ice Time Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rink-navy: #0a0b09;
+    --rink-navy-2: #0c1f16;
+    --ice: #f5f4ef;
+    --ice-line: #cfd9d1;
+    --ice-blue: #037a4a;
+    --ice-blue-bright: #04a862;
+    --gold: #c5a358;
+    --slate: #7d8a80;
+    --red-line: #d1263a;
+    --ok-green: #04a862;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(3,122,74,0.28), transparent 60%),
+      var(--rink-navy);
+    color:var(--ice);
+    min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:32px 20px 80px;}
+  header{text-align:center;margin-bottom:28px;}
+  .eyebrow{
+    font-family:'Oswald',sans-serif;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--ice-blue);
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.02em;
+    font-size:clamp(28px,5vw,42px);
+    margin:0 0 10px;
+  }
+  .sub{color:var(--ice-line);font-size:15px;max-width:560px;margin:0 auto;line-height:1.5;}
+
+  .options-strip{
+    display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 8px;
+  }
+  .opt-chip{
+    border:1px solid rgba(240,246,250,0.18);
+    background:rgba(255,255,255,0.04);
+    border-radius:999px;
+    padding:6px 14px;
+    font-size:13px;
+    color:var(--ice-line);
+  }
+
+  nav.tabs{
+    display:flex;
+    justify-content:center;
+    gap:4px;
+    margin:28px 0 20px;
+    border-bottom:1px solid rgba(240,246,250,0.15);
+  }
+  nav.tabs button{
+    font-family:'Oswald',sans-serif;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-size:14px;
+    background:none;border:none;color:var(--slate);
+    padding:10px 18px;cursor:pointer;
+    border-bottom:3px solid transparent;
+    transition:color .15s, border-color .15s;
+  }
+  nav.tabs button.active{color:var(--ice);border-color:var(--ice-blue);}
+  nav.tabs button:hover{color:var(--ice);}
+
+  .card{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.09);
+    border-radius:16px;
+    padding:26px;
+    backdrop-filter:blur(6px);
+  }
+  .card + .card{margin-top:18px;}
+
+  label.field-label{
+    display:block;font-size:13px;font-weight:600;color:var(--ice-line);
+    text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;
+  }
+  input[type=text]{
+    width:100%;padding:12px 14px;border-radius:10px;
+    border:1px solid rgba(255,255,255,0.18);
+    background:rgba(11,37,69,0.5);
+    color:var(--ice);font-size:15px;
+    outline:none;
+  }
+  input[type=text]:focus{border-color:var(--ice-blue);}
+  input[type=text]::placeholder{color:rgba(240,246,250,0.35);}
+
+  .avail-list{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;}
+  .avail-row{
+    display:flex;align-items:center;gap:12px;
+    padding:14px 16px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,0.1);
+    background:rgba(255,255,255,0.03);
+  }
+  .avail-row.checked{border-color:rgba(4,168,98,0.55);background:rgba(4,168,98,0.1);}
+  .avail-row input[type=checkbox]{
+    width:20px;height:20px;accent-color:var(--ice-blue);cursor:pointer;flex-shrink:0;
+  }
+  .avail-row .opt-label{font-weight:600;font-size:15px;flex:1;}
+  .avail-row .opt-sub{font-size:12px;color:var(--slate);display:block;}
+
+  .rank-section{margin-top:22px;}
+  .rank-hint{font-size:13px;color:var(--slate);margin-bottom:12px;}
+  .rank-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+  .rank-row{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 14px;
+    border-radius:10px;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.08);
+    cursor:grab;
+    transition:background .12s, border-color .12s, opacity .12s;
+  }
+  .rank-row:active{cursor:grabbing;}
+  .rank-row.dragging{opacity:.4;}
+  .rank-row.drag-over{border-color:var(--gold);background:rgba(197,163,88,0.12);}
+  .drag-handle{color:var(--slate);font-size:14px;letter-spacing:2px;flex-shrink:0;user-select:none;}
+  .rank-badge{
+    width:28px;height:28px;border-radius:50%;
+    background:var(--gold);color:var(--rink-navy);
+    font-family:'Oswald',sans-serif;font-weight:700;font-size:14px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .rank-row .rank-name{flex:1;font-size:14px;}
+  .rank-btns{display:flex;gap:4px;}
+  .rank-btns button{
+    width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,0.18);
+    background:rgba(255,255,255,0.06);color:var(--ice);cursor:pointer;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .rank-btns button:disabled{opacity:.25;cursor:not-allowed;}
+  .rank-btns button:hover:not(:disabled){background:rgba(255,255,255,0.14);}
+
+  .empty-rank{font-size:13px;color:var(--slate);font-style:italic;padding:8px 2px;}
+
+  .submit-row{margin-top:24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  button.primary{
+    font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.05em;
+    background:var(--gold);color:#151208;border:none;
+    padding:12px 26px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  button.primary:hover{background:#d8bb79;}
+  button.primary:disabled{opacity:.5;cursor:not-allowed;}
+  .status-msg{font-size:13px;color:var(--ok-green);}
+  .status-msg.err{color:var(--red-line);}
+
+  /* results */
+  .results-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+  .results-count{font-size:13px;color:var(--slate);}
+  button.ghost{
+    background:none;border:1px solid rgba(255,255,255,0.2);color:var(--ice);
+    padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  button.ghost:hover{background:rgba(255,255,255,0.08);}
+
+  .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+  @media (max-width:680px){.charts-grid{grid-template-columns:1fr;}}
+  .chart-title{
+    font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.05em;
+    font-size:13px;color:var(--ice-line);margin-bottom:12px;
+  }
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .bar-row .bar-label{width:78px;font-size:12px;color:var(--ice-line);flex-shrink:0;}
+  .bar-track{flex:1;height:16px;background:rgba(255,255,255,0.08);border-radius:8px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--ice-blue),var(--ice-blue-bright));}
+  .bar-fill.gold{background:linear-gradient(90deg,var(--gold),#e2c98a);}
+  .bar-value{width:34px;text-align:right;font-size:12px;color:var(--ice);flex-shrink:0;}
+
+  table.results-table{width:100%;border-collapse:collapse;font-size:13px;}
+  table.results-table th, table.results-table td{
+    padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.09);
+  }
+  table.results-table th{
+    font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.04em;
+    font-size:11px;color:var(--ice-blue);
+  }
+  .cell-rank{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--rink-navy);
+    font-weight:700;font-size:12px;
+  }
+  .cell-na{color:var(--slate);}
+  .delete-btn{
+    background:none;border:1px solid rgba(209,38,58,0.45);color:#f0a2ac;
+    padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .delete-btn:hover{background:rgba(209,38,58,0.15);border-color:var(--red-line);}
+
+  .confirm-overlay{
+    position:fixed;inset:0;background:rgba(6,7,5,0.72);
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;z-index:50;
+  }
+  .confirm-box{
+    background:var(--rink-navy-2);border:1px solid rgba(255,255,255,0.12);
+    border-radius:14px;padding:24px;max-width:360px;width:100%;
+    box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  }
+  .confirm-box p{margin:0 0 20px;font-size:14px;line-height:1.5;color:var(--ice);}
+  .confirm-actions{display:flex;justify-content:flex-end;gap:10px;}
+  button.danger{
+    font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.05em;
+    background:var(--red-line);color:var(--ice);border:none;
+    padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+  }
+  button.danger:hover{background:#e6394f;}
+
+  .loading, .empty-state{text-align:center;color:var(--slate);font-size:14px;padding:30px 0;}
+  footer.note{text-align:center;font-size:12px;color:var(--slate);margin-top:26px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Team Scheduling</div>
+    <h1>Pick Our Ice Time</h1>
+    <p class="sub">We've got three slots on the table. Tell us which ones work for you, then rank your favorites.</p>
+    <div class="options-strip">
+      <span class="opt-chip">Fri 11:00 PM</span>
+      <span class="opt-chip">Sun 9:45 PM</span>
+      <span class="opt-chip">Mon 9:45 PM</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button id="tab-btn-survey" class="active">Submit Your Availability</button>
+    <button id="tab-btn-results">View Results</button>
+  </nav>
+
+  <!-- SURVEY TAB -->
+  <section id="tab-survey">
+    <div class="card">
+      <label class="field-label" for="name-input">Your name</label>
+      <input type="text" id="name-input" placeholder="e.g. Joe Smith" maxlength="60">
+    </div>
+
+    <div class="card">
+      <label class="field-label">Which nights work for you?</label>
+      <ul class="avail-list" id="avail-list"></ul>
+
+      <div class="rank-section">
+        <label class="field-label">Rank your available nights</label>
+        <div class="rank-hint">1 = most preferred. Use the arrows to reorder. Only checked nights appear here.</div>
+        <ul class="rank-list" id="rank-list"></ul>
+        <div class="empty-state" id="rank-empty" style="display:none;padding:16px 0 4px;">Check a night above to rank it.</div>
+      </div>
+
+      <div class="submit-row">
+        <button class="primary" id="submit-btn">Submit Response</button>
+        <span class="status-msg" id="status-msg"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS TAB -->
+  <section id="tab-results" style="display:none;">
+    <div class="results-toolbar">
+      <span class="results-count" id="results-count">Loading results&hellip;</span>
+      <button class="ghost" id="refresh-btn">Refresh</button>
+    </div>
+
+    <div id="results-body">
+      <div class="loading">Loading responses&hellip;</div>
+    </div>
+  </section>
+
+  <footer class="note">No login needed. Each name can only submit once &mdash; delete your entry from Results if you need to change it.</footer>
+</div>
+
+<div class="confirm-overlay" id="confirm-overlay" style="display:none;">
+  <div class="confirm-box">
+    <p id="confirm-text"></p>
+    <div class="confirm-actions">
+      <button class="ghost" id="confirm-cancel">Cancel</button>
+      <button class="danger" id="confirm-delete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const OPTIONS = [
+  { id: 'friday', label: 'Friday', sub: '11:00 PM' },
+  { id: 'sunday', label: 'Sunday', sub: '9:45 PM' },
+  { id: 'monday', label: 'Monday', sub: '9:45 PM' },
+];
+
+// Paste the Google Apps Script Web app URL here (ends in /exec).
+// See apps-script-backend.gs for the setup steps.
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzSoRQ6E1SpxWYFerO_MjTBB6jL2zXbLeOY4WhIWltIBkaz8CncY5vGIqHa_fjlLSQ3dg/exec';
+
+let rankOrder = []; // array of option ids in preference order (only checked ones)
+
+// ---------- Tabs ----------
+const tabBtnSurvey = document.getElementById('tab-btn-survey');
+const tabBtnResults = document.getElementById('tab-btn-results');
+const tabSurvey = document.getElementById('tab-survey');
+const tabResults = document.getElementById('tab-results');
+
+tabBtnSurvey.addEventListener('click', () => switchTab('survey'));
+tabBtnResults.addEventListener('click', () => switchTab('results'));
+
+function switchTab(which) {
+  const showSurvey = which === 'survey';
+  tabSurvey.style.display = showSurvey ? '' : 'none';
+  tabResults.style.display = showSurvey ? 'none' : '';
+  tabBtnSurvey.classList.toggle('active', showSurvey);
+  tabBtnResults.classList.toggle('active', !showSurvey);
+  if (!showSurvey) loadResults();
+}
+
+// ---------- Survey form ----------
+const availList = document.getElementById('avail-list');
+const rankList = document.getElementById('rank-list');
+const rankEmpty = document.getElementById('rank-empty');
+const nameInput = document.getElementById('name-input');
+const statusMsg = document.getElementById('status-msg');
+
+function renderAvailList() {
+  availList.innerHTML = '';
+  OPTIONS.forEach(opt => {
+    const checked = rankOrder.includes(opt.id);
+    const li = document.createElement('li');
+    li.className = 'avail-row' + (checked ? ' checked' : '');
+    li.innerHTML = `
+      <input type="checkbox" id="chk-${opt.id}" ${checked ? 'checked' : ''}>
+      <label for="chk-${opt.id}" style="flex:1;cursor:pointer;">
+        <span class="opt-label">${opt.label}</span>
+        <span class="opt-sub">${opt.sub}</span>
+      </label>
+    `;
+    li.querySelector('input').addEventListener('change', (e) => {
+      if (e.target.checked) {
+        if (!rankOrder.includes(opt.id)) rankOrder.push(opt.id);
+      } else {
+        rankOrder = rankOrder.filter(id => id !== opt.id);
+      }
+      renderAvailList();
+      renderRankList();
+    });
+    availList.appendChild(li);
+  });
+}
+
+let draggedId = null;
+
+function renderRankList() {
+  rankList.innerHTML = '';
+  rankEmpty.style.display = rankOrder.length === 0 ? 'block' : 'none';
+  rankOrder.forEach((id, idx) => {
+    const opt = OPTIONS.find(o => o.id === id);
+    const li = document.createElement('li');
+    li.className = 'rank-row';
+    li.draggable = true;
+    li.dataset.id = id;
+    li.innerHTML = `
+      <span class="drag-handle" aria-hidden="true">&#8942;&#8942;</span>
+      <span class="rank-badge">${idx + 1}</span>
+      <span class="rank-name">${opt.label} &middot; ${opt.sub}</span>
+      <span class="rank-btns">
+        <button data-dir="up" ${idx === 0 ? 'disabled' : ''} title="Move up">&#9650;</button>
+        <button data-dir="down" ${idx === rankOrder.length - 1 ? 'disabled' : ''} title="Move down">&#9660;</button>
+      </span>
+    `;
+    li.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dir = btn.getAttribute('data-dir');
+        const i = rankOrder.indexOf(id);
+        const swapWith = dir === 'up' ? i - 1 : i + 1;
+        if (swapWith < 0 || swapWith >= rankOrder.length) return;
+        [rankOrder[i], rankOrder[swapWith]] = [rankOrder[swapWith], rankOrder[i]];
+        renderRankList();
+      });
+    });
+
+    li.addEventListener('dragstart', () => {
+      draggedId = id;
+      li.classList.add('dragging');
+    });
+    li.addEventListener('dragend', () => {
+      draggedId = null;
+      li.classList.remove('dragging');
+      rankList.querySelectorAll('.rank-row').forEach(row => row.classList.remove('drag-over'));
+    });
+    li.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (id !== draggedId) li.classList.add('drag-over');
+    });
+    li.addEventListener('dragleave', () => li.classList.remove('drag-over'));
+    li.addEventListener('drop', (e) => {
+      e.preventDefault();
+      li.classList.remove('drag-over');
+      if (!draggedId || draggedId === id) return;
+      const from = rankOrder.indexOf(draggedId);
+      const to = rankOrder.indexOf(id);
+      rankOrder.splice(from, 1);
+      rankOrder.splice(to, 0, draggedId);
+      renderRankList();
+    });
+
+    rankList.appendChild(li);
+  });
+}
+
+function slugify(name) {
+  return name.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '');
+}
+
+document.getElementById('submit-btn').addEventListener('click', async () => {
+  const name = nameInput.value.trim();
+  statusMsg.className = 'status-msg';
+  statusMsg.textContent = '';
+
+  if (!name) {
+    statusMsg.className = 'status-msg err';
+    statusMsg.textContent = 'Please enter your name.';
+    return;
+  }
+  const slug = slugify(name);
+  if (!slug) {
+    statusMsg.className = 'status-msg err';
+    statusMsg.textContent = 'Please enter a valid name.';
+    return;
+  }
+
+  const options = {};
+  OPTIONS.forEach(opt => {
+    const available = rankOrder.includes(opt.id);
+    options[opt.id] = {
+      available,
+      rank: available ? rankOrder.indexOf(opt.id) + 1 : null,
+    };
+  });
+
+  const record = { slug, name, options };
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight on Apps Script
+      body: JSON.stringify({ action: 'submit', ...record }),
+    });
+    const data = await res.json();
+
+    if (data.error === 'duplicate') {
+      statusMsg.className = 'status-msg err';
+      statusMsg.textContent = `${name} has already submitted a response. Go to Results to delete it first if you need to change your answer.`;
+    } else if (data.success) {
+      statusMsg.className = 'status-msg';
+      statusMsg.textContent = 'Thanks! Your response has been saved.';
+    } else {
+      throw new Error(data.error || 'Unknown error');
+    }
+  } catch (err) {
+    console.error(err);
+    statusMsg.className = 'status-msg err';
+    statusMsg.textContent = 'Something went wrong saving your response. Please try again.';
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+renderAvailList();
+renderRankList();
+
+// ---------- Results ----------
+const resultsBody = document.getElementById('results-body');
+const resultsCount = document.getElementById('results-count');
+document.getElementById('refresh-btn').addEventListener('click', loadResults);
+
+async function loadResults() {
+  resultsBody.innerHTML = '<div class="loading">Loading responses&hellip;</div>';
+  resultsCount.textContent = 'Loading results\u2026';
+
+  let records = [];
+  try {
+    const res = await fetch(`${SCRIPT_URL}?action=list`);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    records = data.records || [];
+  } catch (err) {
+    console.error(err);
+    resultsBody.innerHTML = '<div class="empty-state">Could not load results. Try refreshing.</div>';
+    resultsCount.textContent = '';
+    return;
+  }
+
+  if (records.length === 0) {
+    resultsBody.innerHTML = '<div class="empty-state">No responses yet. Be the first to submit your availability!</div>';
+    resultsCount.textContent = '0 responses';
+    return;
+  }
+
+  records.sort((a, b) => a.name.localeCompare(b.name));
+  resultsCount.textContent = `${records.length} response${records.length === 1 ? '' : 's'}`;
+  renderResults(records);
+}
+
+function renderResults(records) {
+  const stats = {};
+  OPTIONS.forEach(opt => { stats[opt.id] = { available: 0, rankSum: 0, rankCount: 0 }; });
+
+  records.forEach(rec => {
+    OPTIONS.forEach(opt => {
+      const o = rec.options && rec.options[opt.id];
+      if (o && o.available) {
+        stats[opt.id].available += 1;
+        if (typeof o.rank === 'number') {
+          stats[opt.id].rankSum += o.rank;
+          stats[opt.id].rankCount += 1;
+        }
+      }
+    });
+  });
+
+  const maxAvailable = Math.max(1, ...OPTIONS.map(o => stats[o.id].available));
+
+  const availBars = OPTIONS.map(opt => {
+    const v = stats[opt.id].available;
+    const pct = (v / maxAvailable) * 100;
+    return `
+      <div class="bar-row">
+        <span class="bar-label">${opt.label}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <span class="bar-value">${v}</span>
+      </div>`;
+  }).join('');
+
+  const rankBars = OPTIONS.map(opt => {
+    const s = stats[opt.id];
+    const avg = s.rankCount > 0 ? (s.rankSum / s.rankCount) : null;
+    // Lower average rank = more preferred, so invert for bar length (max possible rank = OPTIONS.length)
+    const pct = avg !== null ? ((OPTIONS.length + 1 - avg) / OPTIONS.length) * 100 : 0;
+    const label = avg !== null ? avg.toFixed(1) : '\u2014';
+    return `
+      <div class="bar-row">
+        <span class="bar-label">${opt.label}</span>
+        <div class="bar-track"><div class="bar-fill gold" style="width:${pct}%"></div></div>
+        <span class="bar-value">${label}</span>
+      </div>`;
+  }).join('');
+
+  const tableRows = records.map(rec => {
+    const cells = OPTIONS.map(opt => {
+      const o = rec.options && rec.options[opt.id];
+      if (o && o.available && typeof o.rank === 'number') {
+        return `<td><span class="cell-rank">${o.rank}</span></td>`;
+      }
+      return `<td class="cell-na">Not available</td>`;
+    }).join('');
+    return `<tr><td>${escapeHtml(rec.name)}</td>${cells}<td><button class="delete-btn" data-key="${escapeHtml(rec.key)}" data-name="${escapeHtml(rec.name)}">Delete</button></td></tr>`;
+  }).join('');
+
+  resultsBody.innerHTML = `
+    <div class="charts-grid">
+      <div class="card">
+        <div class="chart-title">Players Available</div>
+        ${availBars}
+      </div>
+      <div class="card">
+        <div class="chart-title">Average Rank (lower = more preferred)</div>
+        ${rankBars}
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-title" style="margin-bottom:14px;">Raw Responses</div>
+      <div style="overflow-x:auto;">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              ${OPTIONS.map(o => `<th>${o.label} ${o.sub}</th>`).join('')}
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  resultsBody.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openDeleteConfirm(btn.getAttribute('data-key'), btn.getAttribute('data-name'));
+    });
+  });
+}
+
+// ---------- Delete confirmation ----------
+const confirmOverlay = document.getElementById('confirm-overlay');
+const confirmText = document.getElementById('confirm-text');
+let pendingDeleteKey = null;
+
+function openDeleteConfirm(key, name) {
+  pendingDeleteKey = key;
+  confirmText.textContent = `Are you sure you want to delete ${name}'s response? This can't be undone.`;
+  confirmOverlay.style.display = 'flex';
+}
+
+function closeDeleteConfirm() {
+  pendingDeleteKey = null;
+  confirmOverlay.style.display = 'none';
+}
+
+document.getElementById('confirm-cancel').addEventListener('click', closeDeleteConfirm);
+confirmOverlay.addEventListener('click', (e) => {
+  if (e.target === confirmOverlay) closeDeleteConfirm();
+});
+
+document.getElementById('confirm-delete').addEventListener('click', async () => {
+  if (!pendingDeleteKey) return;
+  const slug = pendingDeleteKey;
+  const deleteBtn = document.getElementById('confirm-delete');
+  deleteBtn.disabled = true;
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'delete', slug }),
+    });
+  } catch (err) {
+    console.error(err);
+  } finally {
+    deleteBtn.disabled = false;
+    closeDeleteConfirm();
+    loadResults();
+  }
+});
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
