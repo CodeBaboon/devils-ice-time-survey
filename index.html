@@ -237,9 +237,10 @@
   <header>
     <div class="eyebrow">Team Scheduling</div>
     <h1>Pick Our Ice Time</h1>
-    <p class="sub">We've got three slots on the table. Tell us which ones work for you, then rank your favorites.</p>
+    <p class="sub">We've got four slots on the table. Tell us which ones work for you, then rank your favorites.</p>
     <div class="options-strip">
       <span class="opt-chip">Fri 11:00 PM</span>
+      <span class="opt-chip">Sat 10:15 PM</span>
       <span class="opt-chip">Sun 9:45 PM</span>
       <span class="opt-chip">Mon 9:45 PM</span>
     </div>
@@ -303,13 +304,14 @@
 <script>
 const OPTIONS = [
   { id: 'friday', label: 'Friday', sub: '11:00 PM' },
+  { id: 'saturday', label: 'Saturday', sub: '10:15 PM' },
   { id: 'sunday', label: 'Sunday', sub: '9:45 PM' },
   { id: 'monday', label: 'Monday', sub: '9:45 PM' },
 ];
 
 // Paste the Google Apps Script Web app URL here (ends in /exec).
 // See apps-script-backend.gs for the setup steps.
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzSoRQ6E1SpxWYFerO_MjTBB6jL2zXbLeOY4WhIWltIBkaz8CncY5vGIqHa_fjlLSQ3dg/exec';
+const SCRIPT_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 
 let rankOrder = []; // array of option ids in preference order (only checked ones)
 
